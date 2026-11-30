@@ -90,3 +90,38 @@ In `tests/unit/test_structural_chunker.py`, I enabled three regression tests for
 **GitHub checks:** Lint, type checking, unit tests, integration tests, frontend, and eval all passed on commit `0d8eed9`.
 
 **Draft PR feedback received from:** Hamid Kabia.
+
+## Unit 10 — Iteration & reflection
+
+### Reviewer feedback
+
+**Feedback received:** [ ] Yes  [x] No — still awaiting review on the upstream PR
+
+**Summary of feedback:**
+PR #86 is open for review. As of November 30, there are no reviewer or maintainer comments on GitHub. My Unit 9 entry records draft feedback from Hamid Kabia.
+
+**How you responded:**
+
+---
+
+### Reflection
+
+**What was harder than you expected?**
+
+Finding where the text disappeared took more work than changing the chunker. My first issue summary mentioned resumes, but tracing the call through `StrategySelector` showed that resumes use the semantic chunker and READMEs use the structural chunker. Running the same heading-less text through both routes made the difference visible. That also helped me catch the related case where an introduction disappeared even though the rest of the README was indexed.
+
+**What did you learn about working in a large codebase?**
+
+I learned to check what callers already depend on before changing a small function. Keeping the existing semantic fallback for sections over 800 tokens let the fix handle long READMEs without introducing a second splitting rule. I also had to think about the metadata that travels with each chunk and verify that leading blank lines still produce no empty chunks. Those details were part of the behavior I needed to preserve.
+
+**How did AI tools help — and where did they fall short?**
+
+AI helped me turn the reproduction into a test matrix and cross-check the PR checklist against local test output and GitHub Actions. The initial local test run failed when the tokenizer data could not be downloaded. I needed to read the error and rerun with network access before I could say the suite passed. AI also could not read the course screenshot from macOS's temporary capture folder. I had to save a copy before we could check the actual assignment instructions.
+
+**What would you do differently if you started over?**
+
+I would reproduce the issue through `StrategySelector` before writing the first journal entry so I could name the affected document type correctly from the start. I would also bring the intro-text example to a reviewer earlier. Showing the exact change in output would make it easier to discuss whether it belongs in the same PR while the patch is still small.
+
+**What are you most proud of from this module?**
+
+I am proud that I turned a silent ingestion failure into a regression test that exercises the normal README path. The same input went from zero chunks to one, and the long-document test showed that the fallback still splits oversized sections. Those tests give a future contributor a concrete way to tell whether README text is being lost again.
